@@ -1,0 +1,744 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LUNÉ | Game Room</title>
+
+<style>
+:root{
+ --pink:#e9c9dc;
+ --purple:#ad8caf;
+ --lavender:#eee5f1;
+ --bg:#faf6fa;
+ --ink:#514452;
+ --muted:#a18fa1;
+ --white:#fff;
+ --green:#8cae9a;
+}
+*{box-sizing:border-box}
+body{
+ margin:0;background:var(--bg);color:var(--ink);
+ font-family:Tahoma,Arial,sans-serif;
+}
+button,input,select{font:inherit}
+button{cursor:pointer}
+.container{max-width:650px;margin:auto;padding:18px 15px 40px}
+header{text-align:center;padding:22px 5px}
+.logo{font-size:34px;letter-spacing:5px;color:var(--purple);font-weight:bold}
+.subtitle{font-size:11px;color:var(--muted);margin-top:8px}
+h2{font-size:17px;margin:0 0 14px}
+h3{font-size:14px}
+.card{
+ background:white;border:1px solid #f0e5ef;
+ border-radius:22px;padding:19px;margin:15px 0;
+ box-shadow:0 5px 22px #b99ab415;
+}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.stat strong{display:block;font-size:25px;color:var(--purple)}
+.stat span{font-size:10px;color:var(--muted)}
+.wheel-wrap{position:relative;width:min(330px,85vw);margin:18px auto}
+.pointer{
+ position:absolute;z-index:3;top:-9px;left:50%;
+ transform:translateX(-50%);
+ width:0;height:0;
+ border-left:13px solid transparent;
+ border-right:13px solid transparent;
+ border-top:27px solid #8e6e91;
+}
+#wheel{
+ width:100%;display:block;border-radius:50%;
+ border:7px solid white;
+ box-shadow:0 5px 22px #b99ab440;
+ transition:transform 4s cubic-bezier(.12,.72,.12,1);
+}
+.btn{
+ border:0;border-radius:13px;padding:12px 16px;
+ background:var(--purple);color:white;font-size:13px;
+}
+.btn.secondary{background:var(--lavender);color:#765f79}
+.btn.light{background:#f6edf5;color:#856d87}
+.btn.danger{background:#f8e9ed;color:#a45e70}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.full{width:100%}
+.center{text-align:center}
+.muted{font-size:11px;color:var(--muted);line-height:1.8}
+.result{min-height:24px;color:var(--purple);font-size:13px;font-weight:bold;margin:13px 0}
+.row{display:flex;align-items:center;justify-content:space-between;gap:9px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.time-option{
+ border:1px solid #eaddea;background:#fff;
+ border-radius:13px;padding:13px 5px;color:var(--ink);
+}
+.time-option.active{background:var(--lavender);border:2px solid var(--purple);color:#765f79}
+.time-option strong{display:block;font-size:18px}
+.time-option small{font-size:10px}
+input,select{
+ width:100%;padding:12px;border:1px solid #eadfea;
+ border-radius:12px;background:#fff;color:var(--ink);
+ outline:none;
+}
+input:focus,select:focus{border-color:var(--purple)}
+.task{
+ border:1px solid #eee3ed;border-radius:16px;
+ padding:14px;margin:11px 0;
+}
+.task.done{background:#f4f8f4;border-color:#d8e8db}
+.task-title{font-size:14px;font-weight:bold}
+.task-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.task-actions button{font-size:11px;padding:9px 12px}
+.timer{
+ text-align:center;background:#faf5fa;border-radius:14px;
+ padding:12px;margin-top:12px;
+}
+.clock{font-size:27px;font-weight:bold;color:var(--purple);direction:ltr}
+.reward{
+ background:#f8f1f8;border-radius:12px;
+ padding:11px;margin-top:10px;color:#886a8b;font-size:12px;
+}
+.progress-bg{height:8px;background:#f0e8ef;border-radius:20px;overflow:hidden;margin:10px 0}
+.progress-fill{height:100%;width:0;background:var(--purple);transition:width .3s}
+hr{border:0;border-top:1px solid #f0e8ef;margin:16px 0}
+.history-item{padding:10px 0;border-bottom:1px solid #f1eaf0;font-size:12px}
+.footer{text-align:center;color:#b6a3b5;font-size:10px;margin-top:30px}
+.small-btn{padding:7px 10px;font-size:10px}
+.settings-list{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0}
+.chip{background:#f5edf5;padding:8px 10px;border-radius:12px;font-size:11px}
+@media(max-width:380px){
+ .card{padding:15px}
+ .logo{font-size:29px}
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<header>
+ <div class="logo">LUNÉ ✦</div>
+ <div class="subtitle">YOUR LITTLE STUDY UNIVERSE</div>
+ <h2 style="margin-top:22px">Welcome to your Game Room 🎀</h2>
+ <div class="muted">Study a little. Earn a little. Enjoy your day.</div>
+</header>
+
+<div class="card stats">
+ <div class="stat"><strong id="progress">0/5</strong><span>MISSIONS</span></div>
+ <div class="stat"><strong id="xp">0</strong><span>TOTAL XP</span></div>
+ <div class="stat"><strong id="streak">0</strong><span>COMPLETED TODAY</span></div>
+</div>
+
+<div class="card">
+ <div class="row">
+  <h2>🎡 Study Roulette</h2>
+  <span class="muted">Spin & discover</span>
+ </div>
+ <div class="wheel-wrap">
+  <div class="pointer"></div>
+  <svg id="wheel" viewBox="0 0 340 340"></svg>
+ </div>
+ <button class="btn full" id="spinBtn" onclick="spinWheel()">SPIN THE WHEEL ✨</button>
+ <div class="result center" id="wheelResult">گردونه منتظر توئه!</div>
+ <p class="muted center">هر بار چرخوندن، یک مأموریت جدید به لیستت اضافه می‌کنه.</p>
+</div>
+
+<div class="card">
+ <h2>⏳ Choose your study time</h2>
+ <p class="muted">مدت زمان مطالعه رو خودت انتخاب کن.</p>
+ <div class="grid3">
+  <button class="time-option active" id="time25" onclick="chooseTime(25)">
+   <strong>25</strong><small>دقیقه</small>
+  </button>
+  <button class="time-option" id="time50" onclick="chooseTime(50)">
+   <strong>50</strong><small>دقیقه</small>
+  </button>
+  <button class="time-option" id="time90" onclick="chooseTime(90)">
+   <strong>90</strong><small>دقیقه</small>
+  </button>
+ </div>
+ <p class="muted center" id="selectedTime">زمان انتخابی: ۲۵ دقیقه</p>
+</div>
+
+<div class="card">
+ <div class="row">
+  <h2>📝 Daily Missions</h2>
+  <span class="muted" id="missionCount">0 از 5</span>
+ </div>
+ <div class="progress-bg"><div class="progress-fill" id="progressBar"></div></div>
+ <div id="tasks"></div>
+ <button class="btn secondary full" onclick="addManualTask()">+ افزودن مأموریت دستی</button>
+ <p class="muted">می‌تونی مأموریت‌ها رو خودت هم به لیست اضافه کنی.</p>
+</div>
+
+<div class="card">
+ <h2>🎁 Reward Collection</h2>
+ <p class="muted">بعد از اتمام زمان مطالعه، جایزه‌ات رو دریافت کن!</p>
+ <div id="rewards" class="muted">هنوز جایزه‌ای نگرفتی 🌷</div>
+</div>
+
+<div class="card">
+ <h2>⚙️ Personalize your game</h2>
+ <p class="muted">درس‌ها و جایزه‌های گردونه رو خودت مدیریت کن.</p>
+
+ <h3>📚 درس‌های گردونه</h3>
+ <div id="subjectList" class="settings-list"></div>
+ <div class="row">
+  <input id="newSubject" placeholder="اسم درس جدید...">
+  <button class="btn small-btn" onclick="addSubject()">افزودن</button>
+ </div>
+
+ <hr>
+
+ <h3>🎀 جایزه‌های من</h3>
+ <div id="prizeList" class="settings-list"></div>
+ <div class="row">
+  <input id="newPrize" placeholder="جایزه جدید...">
+  <button class="btn small-btn" onclick="addPrize()">افزودن</button>
+ </div>
+
+ <hr>
+ <h3>تعداد مأموریت روزانه</h3>
+ <select id="dailyLimit" onchange="changeLimit(this.value)">
+  <option value="3">۳ مأموریت</option>
+  <option value="4">۴ مأموریت</option>
+  <option value="5" selected>۵ مأموریت</option>
+  <option value="6">۶ مأموریت</option>
+  <option value="7">۷ مأموریت</option>
+ </select>
+</div>
+
+<div class="card">
+ <h2>🏆 Quest History</h2>
+ <div id="history" class="muted">هنوز مأموریتی کامل نکردی.</div>
+</div>
+
+<div class="center">
+ <button class="btn danger small-btn" onclick="resetToday()">شروع دوباره روز</button>
+ <p class="muted">این گزینه مأموریت‌های امروز رو پاک می‌کنه.</p>
+</div>
+
+<div class="footer">LUNÉ ✦ MADE FOR YOUR LITTLE DREAMS</div>
+</div>
+
+<script>
+const KEY="lune_game_room_v2";
+
+const defaultSubjects=[
+ "زیست شناسی 🧬","شیمی 🧪","فیزیک ⚡",
+ "ریاضی 📐","زمین شناسی 🌍","ادبیات 📚",
+ "عربی ✍️","دینی 🕊️","زبان انگلیسی 🌷"
+];
+
+const defaultPrizes=[
+ "۳۰ دقیقه اینستاگرام 📱",
+ "۳۰ دقیقه تیک تاک 🎀",
+ "یک ویدیوی یوتیوب 🎧",
+ "۳۰ دقیقه کتاب خواندن 📖",
+ "میکاپ و وقت زیبایی 💄",
+ "تماشای یک قسمت سریال 🍿",
+ "یک فیلم سینمایی 🎬",
+ "۳۰ دقیقه استراحت آزاد ☁️",
+ "وقت مراقبت از خود 🧴"
+];
+
+const colors=[
+ "#e9c9dc","#d9c9e9","#f2d8df",
+ "#d9e2ed","#e9d9c5","#d7c9dd",
+ "#f0d6c9","#d6e2d8","#e8dce9"
+];
+
+function localDate(){
+ const d=new Date();
+ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+}
+
+function freshState(){
+ return {
+  date:localDate(),
+  xp:0,
+  subjects:[...defaultSubjects],
+  prizes:[...defaultPrizes],
+  limit:5,
+  selectedTime:25,
+  tasks:[],
+  history:[],
+  timer:null
+ };
+}
+
+let state;
+try{
+ state=JSON.parse(localStorage.getItem(KEY))||freshState();
+}catch(e){
+ state=freshState();
+}
+
+if(!Array.isArray(state.subjects))state.subjects=[...defaultSubjects];
+if(!Array.isArray(state.prizes))state.prizes=[...defaultPrizes];
+if(!Array.isArray(state.tasks))state.tasks=[];
+if(!Array.isArray(state.history))state.history=[];
+if(typeof state.xp!=="number")state.xp=0;
+if(![3,4,5,6,7].includes(Number(state.limit)))state.limit=5;
+if(![25,50,90].includes(Number(state.selectedTime)))state.selectedTime=25;
+
+if(state.date!==localDate()){
+ state.date=localDate();
+ state.tasks=[];
+ state.timer=null;
+}
+
+let spinning=false;
+let spinRotation=0;
+let tick=null;
+
+function save(){
+ localStorage.setItem(KEY,JSON.stringify(state));
+}
+
+function escapeHTML(s){
+ return String(s).replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
+
+function renderWheel(){
+ const svg=document.getElementById("wheel");
+ const subjects=state.subjects;
+ const n=subjects.length;
+
+ if(!n){
+  svg.innerHTML='<circle cx="170" cy="170" r="160" fill="#eee5f1"/><text x="170" y="175" text-anchor="middle" font-size="16" fill="#765f79">درس اضافه کن</text>';
+  return;
+ }
+
+ const step=360/n;
+ let parts="";
+
+ function point(angle,r){
+  const a=(angle-90)*Math.PI/180;
+  return {x:170+r*Math.cos(a),y:170+r*Math.sin(a)};
+ }
+
+ subjects.forEach((s,i)=>{
+  const start=i*step;
+  const end=(i+1)*step;
+  const p1=point(start,160);
+  const p2=point(end,160);
+  const large=step>180?1:0;
+  const path=`M 170 170 L ${p1.x} ${p1.y} A 160 160 0 ${large} 1 ${p2.x} ${p2.y} Z`;
+
+  const mid=start+step/2;
+  const pos=point(mid,102);
+  let rotate=mid;
+  if(rotate>90&&rotate<270)rotate+=180;
+
+  parts+=`
+   <path d="${path}" fill="${colors[i%colors.length]}" stroke="white" stroke-width="2"/>
+   <text x="${pos.x}" y="${pos.y}" text-anchor="middle"
+    dominant-baseline="middle"
+    font-size="${n>9?10:12}" font-weight="bold"
+    fill="#554454"
+    transform="rotate(${rotate},${pos.x},${pos.y})">
+    ${escapeHTML(s.length>15?s.slice(0,14)+"…":s)}
+   </text>`;
+ });
+
+ svg.innerHTML=parts+
+ '<circle cx="170" cy="170" r="24" fill="white" stroke="#b99bb7" stroke-width="4"/>'+
+ '<circle cx="170" cy="170" r="7" fill="#a77fa8"/>';
+}
+
+function chooseTime(n){
+ if(![25,50,90].includes(n))return;
+ state.selectedTime=n;
+ [25,50,90].forEach(x=>{
+  document.getElementById("time"+x).classList.toggle("active",x===n);
+ });
+ document.getElementById("selectedTime").textContent="زمان انتخابی: "+n+" دقیقه";
+ save();
+}
+
+function spinWheel(){
+ if(spinning)return;
+ if(state.subjects.length===0){
+  alert("اول یک درس به گردونه اضافه کن!");
+  return;
+ }
+
+ const remaining=state.limit-state.tasks.length;
+ if(remaining<=0){
+  alert("همه مأموریت‌های امروزت ساخته شدن!");
+  return;
+ }
+
+ if(state.timer && state.timer.running){
+  alert("اول تایمر مأموریت فعلی رو متوقف کن.");
+  return;
+ }
+
+ spinning=true;
+ const btn=document.getElementById("spinBtn");
+ btn.disabled=true;
+
+ const index=Math.floor(Math.random()*state.subjects.length);
+ const step=360/state.subjects.length;
+ const center=index*step+step/2;
+ const target=360*5+(360-center);
+
+ spinRotation+=target;
+ const wheel=document.getElementById("wheel");
+ wheel.style.transform=`rotate(${spinRotation}deg)`;
+
+ document.getElementById("wheelResult").textContent="در حال چرخش... ✨";
+
+ setTimeout(()=>{
+  const subject=state.subjects[index];
+  state.tasks.push({
+   id:Date.now()+Math.random(),
+   subject:subject,
+   title:subject,
+   duration:Number(state.selectedTime),
+   done:false,
+   prize:null
+  });
+
+  document.getElementById("wheelResult").textContent="مأموریت جدید: "+subject+" 🎉";
+  spinning=false;
+  btn.disabled=false;
+  save();
+  render();
+ },4100);
+}
+
+function addManualTask(){
+ if(state.tasks.length>=state.limit){
+  alert("ظرفیت مأموریت‌های امروز پر شده!");
+  return;
+ }
+ const title=prompt("اسم مأموریت جدیدت چیه؟");
+ if(!title||!title.trim())return;
+
+ state.tasks.push({
+  id:Date.now()+Math.random(),
+  subject:"مأموریت شخصی",
+  title:title.trim(),
+  duration:Number(state.selectedTime),
+  done:false,
+  prize:null
+ });
+ save();
+ render();
+}
+
+function addSubject(){
+ const input=document.getElementById("newSubject");
+ const v=input.value.trim();
+ if(!v)return;
+ state.subjects.push(v);
+ input.value="";
+ save();
+ render();
+}
+
+function addPrize(){
+ const input=document.getElementById("newPrize");
+ const v=input.value.trim();
+ if(!v)return;
+ state.prizes.push(v);
+ input.value="";
+ save();
+ render();
+}
+
+function removeSubject(i){
+ if(state.subjects.length<=1){
+  alert("حداقل یک درس باید در گردونه باقی بمونه.");
+  return;
+ }
+ state.subjects.splice(i,1);
+ save();
+ render();
+}
+
+function removePrize(i){
+ if(state.prizes.length<=1){
+  alert("حداقل یک جایزه باید باقی بمونه.");
+  return;
+ }
+ state.prizes.splice(i,1);
+ save();
+ render();
+}
+
+function changeLimit(v){
+ state.limit=Number(v);
+ if(state.tasks.length>state.limit){
+  alert("تعداد مأموریت‌های فعلی بیشتر از سقف جدیدته. مأموریت‌های موجود حذف نمی‌شن.");
+ }
+ save();
+ render();
+}
+
+function startTimer(id){
+ if(state.timer&&state.timer.running){
+  alert("اول تایمر فعلی رو متوقف کن.");
+  return;
+ }
+
+ const task=state.tasks.find(t=>t.id===id);
+ if(!task||task.done)return;
+
+ if(state.timer&&state.timer.id===id&&state.timer.remaining>0){
+  state.timer.running=true;
+  state.timer.endAt=Date.now()+state.timer.remaining;
+ }else{
+  state.timer={
+   id:id,
+   remaining:task.duration*60*1000,
+   endAt:Date.now()+task.duration*60*1000,
+   running:true
+  };
+ }
+
+ save();
+ runClock();
+ render();
+}
+
+function pauseTimer(){
+ if(!state.timer||!state.timer.running)return;
+ state.timer.remaining=Math.max(0,state.timer.endAt-Date.now());
+ state.timer.running=false;
+ save();
+ stopClock();
+ render();
+}
+
+function resetTimer(id){
+ if(state.timer&&state.timer.running)pauseTimer();
+ const task=state.tasks.find(t=>t.id===id);
+ if(!task||task.done)return;
+
+ state.timer={
+  id:id,
+  remaining:task.duration*60*1000,
+  endAt:null,
+  running:false
+ };
+ save();
+ render();
+}
+
+function stopClock(){
+ if(tick){
+  clearInterval(tick);
+  tick=null;
+ }
+}
+
+function runClock(){
+ stopClock();
+ tick=setInterval(()=>{
+  if(!state.timer||!state.timer.running){
+   stopClock();
+   return;
+  }
+
+  state.timer.remaining=Math.max(0,state.timer.endAt-Date.now());
+
+  if(state.timer.remaining<=0){
+   state.timer.remaining=0;
+   state.timer.running=false;
+   save();
+   stopClock();
+   render();
+   alert("زمان مطالعه تموم شد! حالا جایزه‌ات رو بگیر 🎁");
+   return;
+  }
+
+  updateClocks();
+ },1000);
+}
+
+function formatTime(ms){
+ const total=Math.ceil(ms/1000);
+ const m=Math.floor(total/60);
+ const s=total%60;
+ return String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");
+}
+
+function updateClocks(){
+ if(!state.timer)return;
+ const el=document.getElementById("clock-"+state.timer.id);
+ if(!el)return;
+ const remaining=state.timer.running?
+ Math.max(0,state.timer.endAt-Date.now()):
+ state.timer.remaining;
+ el.textContent=formatTime(remaining);
+}
+
+function completeTask(id){
+ const task=state.tasks.find(t=>t.id===id);
+ if(!task||task.done)return;
+
+ if(!state.timer||state.timer.id!==id||state.timer.remaining>0||state.timer.running){
+  alert("اول زمان مطالعه این مأموریت رو کامل کن. 🌷");
+  return;
+ }
+
+ if(state.prizes.length===0){
+  alert("اول یک جایزه به لیستت اضافه کن.");
+  return;
+ }
+
+ const prize=state.prizes[Math.floor(Math.random()*state.prizes.length)];
+ task.done=true;
+ task.prize=prize;
+ state.xp+=100;
+
+ state.history.unshift({
+  title:task.title,
+  prize:prize,
+  date:localDate()
+ });
+
+ state.timer=null;
+ save();
+ render();
+}
+
+function deleteTask(id){
+ if(state.timer&&state.timer.id===id&&state.timer.running){
+  alert("اول تایمر رو متوقف کن.");
+  return;
+ }
+ state.tasks=state.tasks.filter(t=>t.id!==id);
+ if(state.timer&&state.timer.id===id)state.timer=null;
+ save();
+ render();
+}
+
+function resetToday(){
+ if(!confirm("مطمئنی می‌خوای مأموریت‌های امروز رو پاک کنی؟"))return;
+ state.tasks=[];
+ state.timer=null;
+ state.date=localDate();
+ save();
+ stopClock();
+ render();
+}
+
+function renderTasks(){
+ const root=document.getElementById("tasks");
+
+ if(!state.tasks.length){
+  root.innerHTML='<div class="muted center" style="padding:22px">هنوز مأموریتی نداری. گردونه رو بچرخون! 🎡</div>';
+  return;
+ }
+
+ root.innerHTML=state.tasks.map((t,i)=>{
+  const active=state.timer&&state.timer.id===t.id;
+  const remaining=active?
+   (state.timer.running?Math.max(0,state.timer.endAt-Date.now()):state.timer.remaining):
+   t.duration*60*1000;
+
+  let timerUI="";
+
+  if(!t.done){
+   timerUI=`
+    <div class="timer">
+     <div class="clock" id="clock-${t.id}">${formatTime(remaining)}</div>
+     <div class="muted">${t.duration} دقیقه مطالعه</div>
+     <div class="task-actions" style="justify-content:center">
+      ${!active||(!state.timer.running&&remaining===0)
+       ? `<button class="btn" onclick="startTimer(${t.id})">${remaining===0?'شروع دوباره':'شروع تایمر'}</button>`
+       : state.timer.running
+        ? `<button class="btn secondary" onclick="pauseTimer()">توقف موقت</button>`
+        : `<button class="btn" onclick="startTimer(${t.id})">ادامه مطالعه</button>`
+      }
+      <button class="btn light" onclick="resetTimer(${t.id})">شروع مجدد</button>
+     </div>
+     ${active&&remaining===0&&!state.timer.running?
+      '<div class="reward">زمانت تموم شد! حالا می‌تونی مأموریت رو تکمیل کنی.</div>':''}
+    </div>`;
+  }
+
+  return `
+   <div class="task ${t.done?'done':''}">
+    <div class="row">
+     <div class="task-title">${t.done?'✅':'✦'} Mission ${i+1}</div>
+     <button class="btn danger small-btn" onclick="deleteTask(${t.id})">حذف</button>
+    </div>
+    <div style="margin-top:9px">${escapeHTML(t.title)}</div>
+    ${timerUI}
+    ${t.done?
+     `<div class="reward">🎁 جایزه تو: ${escapeHTML(t.prize)}</div>`:
+     `<div class="task-actions">
+      <button class="btn" onclick="completeTask(${t.id})">تکمیل مأموریت ✓</button>
+     </div>`
+    }
+   </div>`;
+ }).join("");
+}
+
+function render(){
+ const done=state.tasks.filter(t=>t.done).length;
+ document.getElementById("progress").textContent=done+"/"+state.limit;
+ document.getElementById("xp").textContent=state.xp;
+ document.getElementById("streak").textContent=done;
+ document.getElementById("missionCount").textContent=state.tasks.length+" از "+state.limit;
+ document.getElementById("progressBar").style.width=
+  (state.limit?Math.min(100,done/state.limit*100):0)+"%";
+
+ document.getElementById("dailyLimit").value=state.limit;
+
+ [25,50,90].forEach(x=>{
+  document.getElementById("time"+x).classList.toggle("active",x===state.selectedTime);
+ });
+ document.getElementById("selectedTime").textContent=
+  "زمان انتخابی: "+state.selectedTime+" دقیقه";
+
+ renderWheel();
+ renderTasks();
+
+ document.getElementById("subjectList").innerHTML=
+ state.subjects.map((s,i)=>
+ `<span class="chip">${escapeHTML(s)}
+ <button class="btn danger small-btn" onclick="removeSubject(${i})">×</button></span>`
+ ).join("");
+
+ document.getElementById("prizeList").innerHTML=
+ state.prizes.map((s,i)=>
+ `<span class="chip">${escapeHTML(s)}
+ <button class="btn danger small-btn" onclick="removePrize(${i})">×</button></span>`
+ ).join("");
+
+ document.getElementById("rewards").innerHTML=
+ state.history.length?
+ state.history.slice(0,15).map(x=>
+ `<div class="history-item">🎁 ${escapeHTML(x.prize)}<br>
+ <span class="muted">${escapeHTML(x.title)} · ${x.date}</span></div>`
+ ).join(""):"هنوز جایزه‌ای نگرفتی 🌷";
+
+ document.getElementById("history").innerHTML=
+ state.history.length?
+ state.history.slice(0,20).map(x=>
+ `<div class="history-item">✓ ${escapeHTML(x.title)} — ${escapeHTML(x.prize)}<br><span class="muted">${x.date}</span></div>`
+ ).join(""):"هنوز مأموریتی کامل نکردی.";
+}
+
+if(state.timer&&state.timer.running){
+ if(state.timer.endAt>Date.now()){
+  state.timer.remaining=state.timer.endAt-Date.now();
+  runClock();
+ }else{
+  state.timer.remaining=0;
+  state.timer.running=false;
+  save();
+ }
+}
+
+render();
+</script>
+</body>
+</html>
