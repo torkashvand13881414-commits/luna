@@ -1,157 +1,481 @@
-
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="manifest" href="./manifest.webmanifest">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#f8e9ed">
 <title>LUNÉ</title>
+
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#fff8f8;color:#493b40;font-family:Tahoma,sans-serif}
-header{background:#f5dfe6;padding:28px 20px;text-align:center;border-radius:0 0 28px 28px}
-h1{letter-spacing:5px;font-family:Georgia;font-size:34px;margin:5px}
-header p{font-size:12px}
-main{padding:16px;max-width:600px;margin:auto}
-nav{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:15px 0}
-button{border:0;border-radius:18px;padding:11px 15px;background:#efd5df;color:#604752;font-size:13px}
-button:active{opacity:.7}
-section{display:none;background:white;padding:18px;border-radius:20px;margin:14px 0;box-shadow:0 3px 15px #eadde080}
-section.active{display:block}
-h2{font-size:18px}
-input,textarea{width:100%;padding:12px;border:1px solid #ead8df;border-radius:12px;margin:7px 0;font-family:inherit}
-textarea{min-height:110px}
-.item{padding:12px;background:#fff5f7;border-radius:12px;margin:8px 0;display:flex;justify-content:space-between;gap:8px}
-.small{font-size:11px;color:#987f89}
+@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&display=swap');
+
+:root {
+  --pink:#e9aebd;
+  --dark:#704957;
+  --cream:#fffaf6;
+  --light:#f8e9ed;
+  --white:#ffffff;
+}
+
+* { box-sizing:border-box; }
+
+body {
+  margin:0;
+  background:var(--cream);
+  color:var(--dark);
+  font-family:'Vazirmatn',sans-serif;
+}
+
+header {
+  text-align:center;
+  padding:25px 15px 15px;
+}
+
+header h1 {
+  font-size:32px;
+  letter-spacing:5px;
+  margin:0;
+}
+
+header p {
+  margin:5px 0;
+  color:#b58b99;
+  font-size:13px;
+}
+
+nav {
+  display:flex;
+  gap:8px;
+  overflow-x:auto;
+  padding:12px;
+  position:sticky;
+  top:0;
+  background:var(--cream);
+  z-index:5;
+}
+
+nav button {
+  white-space:nowrap;
+  border:0;
+  background:var(--light);
+  color:var(--dark);
+  padding:10px 15px;
+  border-radius:20px;
+  font-family:inherit;
+}
+
+nav button.active {
+  background:var(--pink);
+  color:white;
+}
+
+main {
+  padding:12px;
+  max-width:650px;
+  margin:auto;
+}
+
+section { display:none; }
+section.active { display:block; }
+
+.card {
+  background:white;
+  border:1px solid #f3e2e7;
+  border-radius:20px;
+  padding:18px;
+  margin-bottom:15px;
+  box-shadow:0 4px 15px #7049570a;
+}
+
+h2 { font-size:19px; margin-top:0; }
+
+input, textarea {
+  width:100%;
+  border:1px solid #ead5dc;
+  border-radius:13px;
+  padding:12px;
+  font-family:inherit;
+  font-size:14px;
+  color:var(--dark);
+  background:#fffdfc;
+  outline:none;
+  margin:6px 0;
+}
+
+textarea {
+  min-height:130px;
+  resize:vertical;
+}
+
+button.action {
+  border:0;
+  background:var(--pink);
+  color:white;
+  padding:11px 17px;
+  border-radius:13px;
+  font-family:inherit;
+  margin-top:8px;
+}
+
+button.delete {
+  border:0;
+  background:#f8e9ed;
+  color:#a45e73;
+  padding:6px 10px;
+  border-radius:10px;
+  font-family:inherit;
+}
+
+.item {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  background:#fff8fa;
+  padding:10px;
+  border-radius:12px;
+  margin-top:8px;
+}
+
+.item span { overflow-wrap:anywhere; }
+.item.done span {
+  text-decoration:line-through;
+  opacity:.5;
+}
+
+.small {
+  font-size:12px;
+  color:#b58b99;
+}
+
+#status {
+  position:fixed;
+  bottom:12px;
+  left:12px;
+  background:#704957;
+  color:white;
+  border-radius:20px;
+  padding:7px 13px;
+  font-size:11px;
+  opacity:0;
+  transition:.3s;
+}
+
+#status.show { opacity:1; }
+
+#wheel {
+  width:220px;
+  height:220px;
+  border-radius:50%;
+  border:8px solid #f3d9e1;
+  background:conic-gradient(
+    #e9aebd 0 60deg,
+    #f7dce4 60deg 120deg,
+    #d9b7c2 120deg 180deg,
+    #f5e5e9 180deg 240deg,
+    #e9aebd 240deg 300deg,
+    #f7dce4 300deg
+  );
+  margin:20px auto;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  transition:transform 3s cubic-bezier(.15,.7,.15,1);
+  color:#704957;
+  font-weight:bold;
+}
+
+.center { text-align:center; }
+
+.timer {
+  font-size:42px;
+  text-align:center;
+  direction:ltr;
+  margin:20px;
+}
 </style>
 </head>
+
 <body>
+
 <header>
-<h1>LUNÉ</h1>
-<p>your little corner of the world ♡</p>
+  <h1>LUNÉ</h1>
+  <p>a little place for my thoughts ♡</p>
 </header>
-<main>
+
 <nav>
-<button onclick="show('home')">خانه</button>
-<button onclick="show('tasks')">کارها</button>
-<button onclick="show('diary')">دفتر من</button>
-<button onclick="show('habits')">عادت‌ها</button>
-<button onclick="show('study')">مطالعه</button>
-<button onclick="show('collection')">مجموعه من</button>
-<button onclick="show('wheel')">گردونه</button>
+  <button class="active" onclick="showPage('home',this)">خانه</button>
+  <button onclick="showPage('tasks',this)">کارها</button>
+  <button onclick="showPage('diary',this)">دفتر خاطرات</button>
+  <button onclick="showPage('habits',this)">عادت‌ها</button>
+  <button onclick="showPage('study',this)">مطالعه</button>
+  <button onclick="showPage('collection',this)">مجموعه من</button>
+  <button onclick="showPage('wheelPage',this)">گردونه</button>
 </nav>
 
+<main>
+
 <section id="home" class="active">
-<h2>سلام به دنیای کوچیکت ♡</h2>
-<p>امروز قراره چه اتفاق قشنگی بیفته؟</p>
-<p class="small" id="today"></p>
+  <div class="card center">
+    <h2>به دنیای کوچیکت خوش اومدی ♡</h2>
+    <p>اینجا همه‌چیز برای خودته.</p>
+    <p class="small">هرچی بنویسی، به‌صورت خودکار ذخیره می‌شه.</p>
+  </div>
 </section>
 
 <section id="tasks">
-<h2>کارهای امروز</h2>
-<input id="taskInput" placeholder="یه کار جدید بنویس...">
-<button onclick="add('taskInput','taskList')">اضافه کن +</button>
-<div id="taskList"></div>
+  <div class="card">
+    <h2>کارهایی که باید انجام بدم</h2>
+    <input id="taskInput" placeholder="یه کار جدید بنویس...">
+    <button class="action" onclick="addItem('tasks','taskInput')">اضافه کردن</button>
+    <div id="taskList"></div>
+  </div>
 </section>
 
 <section id="diary">
-<h2>دفتر خاطرات من</h2>
-<textarea id="diaryText" placeholder="هرچی توی ذهنته بنویس..."></textarea>
-<button onclick="saveDiary()">ذخیره نوشته</button>
-<p class="small" id="saved"></p>
+  <div class="card">
+    <h2>دفتر خاطرات من</h2>
+    <textarea id="diaryText" placeholder="هرچی توی ذهنته بنویس..."></textarea>
+    <p class="small">نوشته‌هات خودکار ذخیره می‌شن.</p>
+  </div>
 </section>
 
 <section id="habits">
-<h2>عادت‌های کوچیک</h2>
-<input id="habitInput" placeholder="مثلاً کتاب خوندن">
-<button onclick="add('habitInput','habitList')">اضافه کن +</button>
-<div id="habitList"></div>
+  <div class="card">
+    <h2>عادت‌های من</h2>
+    <input id="habitInput" placeholder="مثلاً کتاب خوندن...">
+    <button class="action" onclick="addItem('habits','habitInput')">اضافه کردن</button>
+    <div id="habitList"></div>
+  </div>
 </section>
 
 <section id="study">
-<h2>زمان مطالعه</h2>
-<div id="timer" style="font-size:42px;text-align:center;margin:20px">25:00</div>
-<button onclick="startTimer()">شروع</button>
-<button onclick="stopTimer()">توقف</button>
-<button onclick="resetTimer()">از اول</button>
+  <div class="card">
+    <h2>زمان مطالعه</h2>
+    <div class="timer" id="timer">25:00</div>
+    <div class="center">
+      <button class="action" onclick="startTimer()">شروع</button>
+      <button class="action" onclick="pauseTimer()">توقف</button>
+      <button class="action" onclick="resetTimer()">از اول</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>یادداشت‌های مطالعه</h2>
+    <textarea id="studyNotes" placeholder="نکته‌ها، برنامه و یادداشت‌های درسی..."></textarea>
+    <p class="small">یادداشت‌ها خودکار ذخیره می‌شن.</p>
+  </div>
 </section>
 
 <section id="collection">
-<h2>مجموعه شخصی من</h2>
-<input id="collectionInput" placeholder="اسم کتاب، فیلم، آهنگ یا جمله">
-<button onclick="add('collectionInput','collectionList')">ذخیره +</button>
-<div id="collectionList"></div>
+  <div class="card">
+    <h2>مجموعه من ♡</h2>
+    <p class="small">کتاب‌ها، فیلم‌ها، آهنگ‌ها و هرچیزی که دوست داری.</p>
+    <input id="collectionInput" placeholder="چی رو می‌خوای نگه داری؟">
+    <button class="action" onclick="addItem('collection','collectionInput')">اضافه کردن</button>
+    <div id="collectionList"></div>
+  </div>
 </section>
 
-<section id="wheel">
-<h2>گردونه انتخاب ✨</h2>
-<textarea id="wheelItems" placeholder="هر گزینه رو در یک خط بنویس"></textarea>
-<button onclick="spin()">بچرخون!</button>
-<h3 id="wheelResult"></h3>
+<section id="wheelPage">
+  <div class="card center">
+    <h2>گردونه شانس</h2>
+    <textarea id="wheelItems" placeholder="هر گزینه رو در یک خط بنویس..."></textarea>
+    <div id="wheel">LUNÉ ♡</div>
+    <button class="action" onclick="spin()">بچرخون!</button>
+    <h3 id="wheelResult"></h3>
+    <p class="small">گزینه‌ها هم خودکار ذخیره می‌شن.</p>
+  </div>
 </section>
+
+<div class="card center">
+  <p class="small">LUNÉ · made for myself ♡</p>
+</div>
+
 </main>
 
+<div id="status">ذخیره شد ✓</div>
+
 <script>
-function show(id){
-document.querySelectorAll('section').forEach(s=>s.classList.remove('active'));
-document.getElementById(id).classList.add('active');
+const $ = id => document.getElementById(id);
+
+function save(key, value) {
+  localStorage.setItem('lune_' + key, JSON.stringify(value));
+  showSaved();
 }
-function add(inputId,listId){
-let input=document.getElementById(inputId);
-let value=input.value.trim();
-if(!value)return;
-let list=document.getElementById(listId);
-let item=document.createElement('div');
-item.className='item';
-let span=document.createElement('span');
-span.textContent=value;
-let del=document.createElement('button');
-del.textContent='حذف';
-del.onclick=()=>{item.remove();saveList(listId)};
-item.append(span,del);
-list.append(item);
-input.value='';
-saveList(listId);
+
+function load(key, fallback) {
+  try {
+    const value = localStorage.getItem('lune_' + key);
+    return value === null ? fallback : JSON.parse(value);
+  } catch {
+    return fallback;
+  }
 }
-function saveList(id){
-localStorage.setItem(id,document.getElementById(id).innerHTML);
+
+let statusTimeout;
+
+function showSaved() {
+  $('status').classList.add('show');
+  clearTimeout(statusTimeout);
+  statusTimeout = setTimeout(() => {
+    $('status').classList.remove('show');
+  }, 1000);
 }
-['taskList','habitList','collectionList'].forEach(id=>{
-document.getElementById(id).innerHTML=localStorage.getItem(id)||'';
-});
-function saveDiary(){
-localStorage.setItem('diary',document.getElementById('diaryText').value);
-document.getElementById('saved').textContent='نوشته‌ات ذخیره شد ♡';
+
+function showPage(id, button) {
+  document.querySelectorAll('main section').forEach(section => {
+    section.classList.remove('active');
+  });
+
+  $(id).classList.add('active');
+
+  document.querySelectorAll('nav button').forEach(btn => {
+    btn.classList.remove('active');
+  });
+
+  button.classList.add('active');
 }
-document.getElementById('diaryText').value=localStorage.getItem('diary')||'';
-document.getElementById('today').textContent=new Date().toLocaleDateString('fa-IR');
-let seconds=1500,interval=null;
-function updateTimer(){
-document.getElementById('timer').textContent=
-String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');
-}
-function startTimer(){
-if(interval)return;
-interval=setInterval(()=>{
-if(seconds>0){seconds--;updateTimer();}
-else{stopTimer();alert('آفرین! زمان مطالعه تموم شد ♡');}
-},1000);
-}
-function stopTimer(){clearInterval(interval);interval=null;}
-function resetTimer(){stopTimer();seconds=1500;updateTimer();}
-function spin(){
-let items=document.getElementById('wheelItems').value.split('\n').map(x=>x.trim()).filter(Boolean);
-document.getElementById('wheelResult').textContent=items.length?items[Math.floor(Math.random()*items.length)]:'اول گزینه‌هات رو بنویس!';
-}
-updateTimer();
-</script>
-<script>
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js");
+
+let data = {
+  tasks: load('tasks', []),
+  habits: load('habits', []),
+  collection: load('collection', [])
+};
+
+function renderList(type) {
+  const list = $(type.slice(0, -1) + 'List');
+  if (!list) return;
+
+  list.innerHTML = '';
+
+  data[type].forEach((item, index) => {
+    const row = document.createElement('div');
+    row.className = 'item' + (item.done ? ' done' : '');
+
+    const label = document.createElement('span');
+    label.textContent = item.text;
+
+    if (type !== 'collection') {
+      label.addEventListener('click', () => {
+        item.done = !item.done;
+        save(type, data[type]);
+        renderList(type);
+      });
+    }
+
+    const del = document.createElement('button');
+    del.className = 'delete';
+    del.textContent = 'حذف';
+    del.addEventListener('click', () => {
+      data[type].splice(index, 1);
+      save(type, data[type]);
+      renderList(type);
+    });
+
+    row.append(label, del);
+    list.appendChild(row);
   });
 }
+
+function addItem(type, inputId) {
+  const input = $(inputId);
+  const text = input.value.trim();
+
+  if (!text) return;
+
+  data[type].push({text, done:false});
+  save(type, data[type]);
+  input.value = '';
+  renderList(type);
+}
+
+['tasks','habits','collection'].forEach(renderList);
+
+// Diary autosave
+$('diaryText').value = load('diary', '');
+$('diaryText').addEventListener('input', event => {
+  save('diary', event.target.value);
+});
+
+// Study notes autosave
+$('studyNotes').value = load('studyNotes', '');
+$('studyNotes').addEventListener('input', event => {
+  save('studyNotes', event.target.value);
+});
+
+// Wheel options autosave
+$('wheelItems').value = load('wheelItems', '');
+$('wheelItems').addEventListener('input', event => {
+  save('wheelItems', event.target.value);
+});
+
+// Timer
+let seconds = load('timerSeconds', 1500);
+let timerInterval = null;
+
+function updateTimer() {
+  const min = Math.floor(seconds / 60);
+  const sec = seconds % 60;
+  $('timer').textContent =
+    String(min).padStart(2,'0') + ':' +
+    String(sec).padStart(2,'0');
+
+  save('timerSeconds', seconds);
+}
+
+function startTimer() {
+  if (timerInterval) return;
+
+  timerInterval = setInterval(() => {
+    if (seconds > 0) {
+      seconds--;
+      updateTimer();
+    } else {
+      pauseTimer();
+      alert('زمان مطالعه تموم شد! ♡');
+    }
+  }, 1000);
+}
+
+function pauseTimer() {
+  clearInterval(timerInterval);
+  timerInterval = null;
+  save('timerSeconds', seconds);
+}
+
+function resetTimer() {
+  pauseTimer();
+  seconds = 1500;
+  updateTimer();
+}
+
+updateTimer();
+
+// Wheel
+let rotation = 0;
+
+function spin() {
+  const options = $('wheelItems').value
+    .split('\n')
+    .map(x => x.trim())
+    .filter(Boolean);
+
+  if (options.length < 2) {
+    alert('حداقل دو گزینه بنویس!');
+    return;
+  }
+
+  const chosen = Math.floor(Math.random() * options.length);
+  rotation += 1800 + Math.random() * 900;
+  $('wheel').style.transform = `rotate(${rotation}deg)`;
+  $('wheelResult').textContent = '...';
+
+  setTimeout(() => {
+    $('wheelResult').textContent = 'انتخاب گردونه: ' + options[chosen];
+  }, 3000);
+}
 </script>
+
 </body>
 </html>
