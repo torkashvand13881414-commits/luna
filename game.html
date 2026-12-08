@@ -383,9 +383,9 @@ function spinWheel(){
  const index=Math.floor(Math.random()*state.subjects.length);
  const step=360/state.subjects.length;
  const center=index*step+step/2;
- const target=360*5+(360-center);
-
- spinRotation+=target;
+ const desired=(360-center)%360;
+const current=((spinRotation%360)+360)%360;
+spinRotation+=360*5+(desired-current+360)%360;
  const wheel=document.getElementById("wheel");
  wheel.style.transform=`rotate(${spinRotation}deg)`;
 
